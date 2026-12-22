@@ -1,0 +1,23 @@
+(() => {
+  const find = w => {
+    try { if (typeof w.SetReachedEnd === "function" && w.IsLoaded()) return w; } catch (e) {}
+    for (let i = 0; i < w.frames.length; i++) {
+      const hit = find(w.frames[i]);
+      if (hit) return hit;
+    }
+    return null;
+  };
+
+  const d = find(window.top);
+  if (!d) return "Driver not found or not initialized";
+
+  const results = {
+    score: d.SetScore(100, 100, 0),  // remove this and SetPassed if there's no quiz
+    passed: d.SetPassed(),           // also sets completion in your config
+    end: d.SetReachedEnd(),          // sets completion, exits as "normal"
+    commit: d.CommitData(),
+    status: d.GetStatus(),           // 1 = passed, 2 = completed
+  };
+  results.finish = d.Finish();       // ends the LMS session
+  return results;
+})();
